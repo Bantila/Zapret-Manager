@@ -1,0 +1,13 @@
+/.local/
+/src-tauri/target/
+/src-tauri/gen/
+/dist/
+/vendor/
+/reports/
+*.db
+*.db-wal
+*.db-shm
+*.dat
+.env
+.env.*
+*.log

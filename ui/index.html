@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zapret Manager</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+    <script defer src="pickers.js"></script>
+    <script defer src="controls.js"></script>
+    <script defer src="proxy.js"></script>
+    <link rel="stylesheet" href="proxy.css" />
+    <script defer src="routes.js"></script>
+    <script defer src="services.js"></script>
+    <link rel="stylesheet" href="routes.css" />
+  </head>
+  <body>
+    <aside>
+      <div class="top">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <path fill="#40dfcb" d="M9 5H38L31 14H2zm0 21h29l-7 9H2Z" />
+            <path d="M19 14h12L21 26H9z" fill="#17a2b9" /></svg
+          >Zapret<span>Manager</span>
+        </div>
+        <nav aria-label="Разделы">
+          <button data-page="home" class="selected">Обзор</button>
+          <button data-page="profiles">Стратегии</button>
+          <button data-page="filters">Фильтры</button>
+          <button data-page="proxy">Прокси</button>
+          <button data-page="routing">Роутинг</button>
+          <button data-page="tools">Система</button>
+          <button data-page="logs">Журнал</button>
+          <button data-page="settings" title="Настройки" aria-label="Настройки">
+            <i data-icon="settings"></i>
+          </button>
+        </nav>
+        <button id="theme" title="Светлая тема" aria-label="Светлая тема">
+          <i data-icon="sun"></i><i data-icon="moon"></i>
+        </button>
+      </div>
+    </aside>
+    <main>
+      <div class="wrap">
+        <header>
+          <h1 id="title">Обзор</h1>
+          <button id="rights">
+            <i data-icon="shield"></i><span>Обычный режим</span>
+          </button>
+        </header>
+        <div id="banner" role="status" hidden></div>
+        <div id="progress" class="panel" hidden>
+          <div class="flex">
+            <strong id="phase"></strong
+            ><button class="link" id="cancel">Отменить</button>
+          </div>
+          <progress value="0" max="1"></progress>
+        </div>
+        <section id="home">
+          <div id="hero">
+            <canvas aria-hidden="true"></canvas>
+            <div class="hero-content">
+              <div class="engine">
+                <i class="indicator"></i>zapret2
+                <span class="sep">/</span> Flowseal
+                <span class="tag">2.0.0</span>
+              </div>
+              <h2 id="status">Zapret выключен</h2>
+              <button id="chosen" data-page="profiles">
+                <i data-icon="layers"></i>Стратегия <b id="profile">General</b
+                ><i data-icon="down"></i>
+              </button>
+            </div>
+            <button id="toggle">
+              <i data-icon="power"></i><span>Запустить</span>
+            </button>
+          </div>
+          <div class="duo">
+            <div class="panel quick">
+              <div class="symbol"><i data-icon="game"></i></div>
+              <div class="grow">
+                <button class="quick-link" data-page="filters">
+                  Игровой режим<i data-icon="right"></i>
+                </button>
+                <p id="game-status">Отключён</p>
+              </div>
+              <button
+                role="switch"
+                aria-checked="false"
+                aria-label="Игровой режим"
+                class="switch"
+                id="game-switch"
+              ></button>
+            </div>
+            <div class="panel quick">
+              <div class="symbol purple"><i data-icon="magic"></i></div>
+              <div class="grow">
+                <h3>Автоподбор</h3>
+                <p id="scan-info">6 стратегий</p>
+              </div>
+              <button class="btn primary auto">
+                Подобрать<i data-icon="arrow"></i>
+              </button>
+            </div>
+          </div>
+          <div class="panel services">
+            <div class="flex service-heading">
+              <h3>Доступность сервисов</h3>
+              <button class="link" id="probe">
+                <i data-icon="refresh"></i><span>Проверить</span>
+              </button>
+            </div>
+            <div id="targets"></div>
+          </div>
+          <div id="stamp"></div>
+        </section>
+        <section id="profiles" hidden>
+          <div class="flex toolbar">
+            <label class="search"
+              ><i data-icon="search"></i
+              ><input
+                id="filter"
+                type="search"
+                placeholder="Поиск стратегии"
+                aria-label="Поиск стратегии"
+            /></label>
+            <button class="btn primary auto">
+              <i data-icon="magic"></i>Автоподбор
+            </button>
+          </div>
+          <div class="panel">
+            <div class="row heading">
+              <span>Профиль</span><span>Успехи</span><span>Среднее</span
+              ><span></span>
+            </div>
+            <div id="catalog"></div>
+          </div>
+          <p class="note">
+            Для каждого профиля проверяем четыре адреса дважды. Среднее время
+            считаем по успешным запросам. Наведите курсор на результат, чтобы
+            увидеть подробности.
+          </p>
+        </section>
+        <section id="proxy" hidden>
+          <div class="panel px-status">
+            <div class="px-heading">
+              <i data-icon="pulse"></i>
+              <div>
+                <h3 id="px-state">Локальный прокси выключен</h3>
+                <p id="px-desc">Укажите этот SOCKS5 в приложении, которое должно работать через прокси.</p>
+              </div>
+            </div>
+            <div class="px-actions">
+              <label id="px-endpoint">127.0.0.1<span>:</span><input id="px-port" aria-label="Локальный порт" type="number" min="1024" max="65535" value="10808" /></label>
+              <button id="px-copy" class="plain" aria-label="Скопировать адрес" title="Скопировать адрес"><i data-icon="copy"></i></button>
+              <button id="px-check" class="plain" hidden title="HTTPS-запрос через прокси к www.gstatic.com">Проверить</button>
+              <button id="px-stop" class="btn danger" hidden>Остановить</button>
+            </div>
+          </div>
+          <div id="px-message" role="status" hidden></div>
+          <form id="px-form" class="panel" autocomplete="off" hidden>
+            <div class="flex">
+              <h3>Добавить подписку или сервер</h3>
+              <button type="button" class="close" id="px-close" aria-label="Закрыть" hidden><i data-icon="close"></i></button>
+            </div>
+            <div class="flex"><p>VLESS и XHTTP · Hysteria 1 и 2 · SOCKS5 · Shadowsocks</p>
+              <button type="button" class="link" id="px-paste">Вставить из буфера</button></div>
+            <textarea required id="px-input" rows="3" maxlength="4194304" spellcheck="false" aria-label="Ссылка или конфигурация" placeholder="Вставьте HTTPS-ссылку на подписку, ссылки на серверы по одной в строке, Base64, Clash YAML или Xray JSON"></textarea>
+            <div class="flex">
+              <input id="px-name" maxlength="96" aria-label="Название источника" placeholder="Название (необязательно)" />
+              <button type="button" class="link" id="px-paste-name">Вставить название</button>
+              <button type="submit" class="btn primary">Добавить</button>
+            </div>
+            <small>Ссылки и пароли сохраняются для этой учётной записи Windows. Системный прокси не меняется.</small>
+          </form>
+          <div class="px-layout" hidden>
+            <div class="panel px-sources">
+              <div class="flex"><h3>Источники</h3><button class="link" id="px-add">+ Добавить</button></div>
+              <div id="px-list"></div>
+            </div>
+            <div class="panel px-detail">
+              <div class="px-summary">
+                <div class="flex">
+                  <h3 id="px-title"></h3>
+                  <div class="px-actions">
+                    <button class="link" id="px-refresh"><i data-icon="refresh"></i>Обновить</button>
+                    <button class="link" id="px-remove">Удалить</button>
+                  </div>
+                </div>
+                <p id="px-meta"></p>
+                <div id="px-usage" hidden>
+                  <div class="flex"><span id="px-traffic"></span><span id="px-expire"></span></div>
+                  <progress id="px-quota" max="1"></progress>
+                </div>
+                <p id="px-error" hidden></p>
+                <label id="px-auto-row"><input type="checkbox" id="px-auto" /> Обновлять каждые 6 часов, пока открыт менеджер</label>
+                <input type="search" aria-label="Поиск серверов" id="px-search" placeholder="Поиск по названию, адресу или протоколу" />
+              </div>
+              <div id="px-nodes"></div>
+            </div>
+          </div>
+        </section>
+        <section id="routing" hidden>
+          <div class="panel rt-panel">
+            <div class="flex">
+              <div><h3 id="rt-state">Роутинг выключен</h3><p id="rt-mode-info"></p></div>
+              <div class="rt-buttons">
+                <select id="rt-mode" aria-label="Режим"><option value="tun">TUN · вся система</option><option value="local">Локальный SOCKS5</option></select>
+                <input id="rt-port" type="number" min="1024" max="65535" aria-label="Порт SOCKS5" hidden />
+                <button id="rt-power" class="btn primary"><i data-icon="power"></i><span>Включить</span></button>
+              </div>
+            </div>
+            <div id="rt-conflict" class="rt-warn" hidden></div>
+          </div>
+          <div id="rt-message" role="status" hidden></div>
+          <div id="rt-workspace" hidden>
+            <div class="flex rt-toolbar">
+              <div class="rt-buttons">
+                <select id="rt-profile" aria-label="Профиль роутинга"></select>
+                <button class="plain" id="rt-new">+ Профиль</button>
+                <button class="plain" id="rt-options" title="Параметры профиля" aria-label="Параметры профиля"><i data-icon="tune"></i></button>
+              </div>
+              <div class="rt-buttons">
+                <button class="link" id="rt-reset">Перечитать</button>
+                <button class="plain" id="rt-verify">Проверить ядра</button>
+                <button class="btn primary" id="rt-save">Сохранить</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="flex rt-tabs">
+                <div class="rt-buttons">
+                  <button data-rt="rules">Правила</button>
+                  <button data-rt="services">Сервисы</button>
+                  <button data-rt="import">Throne</button>
+                  <button data-rt="feeds">Базы</button>
+                  <button data-rt="test">Проверка</button>
+                  <button data-rt="events">Соединения</button>
+                </div>
+                <button class="link" id="rt-add">+ Правило</button>
+              </div>
+              <div id="rt-rules">
+                <div class="flex rt-presets">
+                  <small>Первое совпадение сверху</small>
+                  <div class="rt-buttons">
+                    <button class="plain" data-preset="games">+ Приложения</button>
+                    <button class="plain" data-category="ru">РФ</button>
+                    <button class="plain" data-category="ai">Нейросети</button>
+                    <button class="plain" data-category="games">Игры</button>
+                    <button class="plain" data-preset="sites">Все сервисы</button>
+                  </div>
+                </div>
+                <div id="rt-list"></div>
+                <div class="flex rt-final"><strong>Всё остальное</strong><select id="rt-fallback" aria-label="Остальной трафик"></select></div>
+              </div>
+              <div id="rt-services" class="rt-panel" hidden>
+                <div class="flex"><h3>Сервисы и категории</h3><button class="link" data-preset="games">+ Приложения</button></div>
+                <div class="rt-buttons">
+                  <input type="search" id="rt-service-search" placeholder="Поиск по названию или тегу" aria-label="Поиск сервисов" />
+                  <select id="rt-service-filter" aria-label="Раздел каталога">
+                    <option value="popular">Популярные</option><option value="all">Все группы</option><option value="geosite">Домены</option><option value="geoip">Сети IP</option>
+                  </select>
+                </div>
+                <div id="rt-cards"></div>
+              </div>
+              <div id="rt-feeds" class="rt-panel" hidden>
+                <div class="flex"><h3>Источники правил</h3><label><input id="rt-daily" type="checkbox" /> Обновлять раз в сутки</label></div>
+                <p>Отметьте источники для обновления. Загруженные группы сохранятся, даже если снять галочку. Изменения трафика применятся после перезапуска роутинга.</p>
+                <div id="rt-sources"></div>
+                <div class="flex"><p id="rt-feed-info" role="status"></p><button class="btn primary" id="rt-download">Обновить выбранные</button></div>
+              </div>
+              <div id="rt-import" class="rt-panel" hidden>
+                <div class="flex"><h3>Импорт правил из Throne</h3>
+                  <div class="rt-buttons"><button id="rt-throne" class="btn primary">Из приложения</button><button id="rt-file" class="plain">Открыть файл</button></div>
+                </div>
+                <p>Поддерживаются база throne.db, JSON и ссылки throne://route/. Пароли, настройки DNS и серверы из Throne не переносятся.</p>
+                <div class="rt-buttons"><input id="rt-link" autocomplete="off" placeholder="Вставьте ссылку или JSON" aria-label="Ссылка на профиль Throne или JSON" /><button class="plain" id="rt-read">Разобрать</button></div>
+                <div id="rt-preview" hidden>
+                  <select id="rt-import-profile" aria-label="Профили Throne"></select>
+                  <div id="rt-mapping"></div><div id="rt-import-rows"></div>
+                  <p id="rt-import-note" class="rt-warn"></p>
+                  <div class="rt-buttons"><button class="btn primary" id="rt-import-add">Создать профиль</button><button class="plain" id="rt-append">Добавить правила в текущий</button></div>
+                </div>
+              </div>
+              <form id="rt-test" class="rt-panel" hidden>
+                <div class="rt-grid">
+                  <label>Домен или IP<input id="rt-q-host" placeholder="www.example.org" /></label>
+                  <label>Приложение<input id="rt-q-app" placeholder="Discord.exe" /></label>
+                  <label>Протокол<select id="rt-q-net"><option value="tcp">TCP</option><option value="udp">UDP</option></select></label>
+                  <label>Порт<input id="rt-q-port" type="number" required min="1" max="65535" value="443" /></label>
+                </div>
+                <div class="flex"><p>По текущим правилам, без сетевого запроса и DNS.</p><button class="btn primary">Проверить</button></div>
+                <div id="rt-result" role="status"></div>
+              </form>
+              <div id="rt-events" class="rt-panel" hidden></div>
+            </div>
+            <p id="rt-note"></p>
+          </div>
+        </section>
+        <section id="logs" hidden>
+          <div class="flex toolbar">
+            <h3>События сеанса</h3>
+            <button class="link" id="copy">
+              <i data-icon="copy"></i>Скопировать
+            </button>
+          </div>
+          <div class="panel" id="events"></div>
+        </section>
+        <section id="filters" hidden>
+          <form id="filter-form">
+            <div class="panel settings">
+              <div class="flex">
+                <h3><i data-icon="game"></i>Игровой режим</h3>
+                <button type="button" class="link" id="reset-filters">
+                  По умолчанию
+                </button>
+              </div>
+              <div class="segments" role="group" aria-label="Игровой фильтр">
+                <label
+                  ><input
+                    name="game"
+                    type="radio"
+                    value="disabled"
+                    checked
+                  />Выключен</label
+                >
+                <label
+                  ><input name="game" type="radio" value="all" />TCP +
+                  UDP</label
+                >
+                <label
+                  ><input name="game" type="radio" value="tcp" />Только
+                  TCP</label
+                >
+                <label
+                  ><input name="game" type="radio" value="udp" />Только
+                  UDP</label
+                >
+              </div>
+              <div class="pair">
+                <label
+                  >Порты TCP<input id="tcp" maxlength="1024" autocomplete="off"
+                /></label>
+                <label
+                  >Порты UDP<input id="udp" maxlength="1024" autocomplete="off"
+                /></label>
+              </div>
+              <div class="flex hint">
+                <small
+                  >Порты и диапазоны через запятую, например
+                  1024-1934,1936-65535</small
+                ><button class="link" type="button" id="sync-ports">
+                  TCP → UDP
+                </button>
+              </div>
+            </div>
+            <div class="panel settings">
+              <h3><i data-icon="tune"></i>Правила обработки</h3>
+              <div class="pair">
+                <label
+                  >IPSet<select id="ipset">
+                    <option value="none">Не использовать</option>
+                    <option value="loaded">Сети из списка</option>
+                    <option value="any">Все IP-адреса</option>
+                  </select></label
+                >
+                <label
+                  >YouTube WS<select id="ws">
+                    <option value="disabled">Выключен</option>
+                    <option value="ws-disorder">WS Disorder</option>
+                    <option value="ws-disorder2">WS Disorder 2</option>
+                    <option value="ws-fake">WS Fake</option>
+                  </select></label
+                >
+              </div>
+              <div class="hint flex">
+                <small id="ip-info"></small
+                ><button type="button" class="link" id="ip-update">
+                  <i data-icon="refresh"></i>Обновить IPSet
+                </button>
+              </div>
+              <p class="notice" id="ip-warning" hidden></p>
+            </div>
+            <div class="panel settings">
+              <h3><i data-icon="layers"></i>Шаблоны UDP</h3>
+              <div class="pair">
+                <label>Discord<select id="discord"></select></label
+                ><label>Игры<select id="games"></select></label>
+              </div>
+              <small class="hint"
+                >Пакеты из папки bin сборки Flowseal. Исходные файлы
+                сохраняются.</small
+              >
+            </div>
+            <div class="savebar">
+              <span id="save-state"
+                >Изменения вступят в силу при следующем запуске стратегии.</span
+              ><button type="submit" class="btn primary" id="save-filters">
+                Сохранить
+              </button>
+            </div>
+          </form>
+        </section>
+        <section id="tools" hidden>
+          <div class="panel settings">
+            <div class="flex">
+              <h3><i data-icon="box"></i>Служба Windows</h3>
+              <button id="service-refresh" class="link">
+                <i data-icon="refresh"></i>Проверить
+              </button>
+            </div>
+            <div class="svc-grid">
+              <div>Служба zapret<strong id="svc-status">—</strong></div>
+              <div>WinDivert<strong id="driver-status">—</strong></div>
+              <div>Профиль службы<strong id="svc-profile">—</strong></div>
+            </div>
+            <p id="svc-desc"></p>
+            <div class="tool-buttons">
+              <button id="install" class="btn primary">Установить</button
+              ><button id="svc-toggle" class="btn plain" hidden>
+                Запустить</button
+              ><button id="remove" class="btn danger" hidden>
+                Удалить службу
+              </button>
+              <button id="unload" class="btn plain" hidden>
+                Выгрузить WinDivert
+              </button>
+            </div>
+          </div>
+          <div class="panel settings">
+            <h3><i data-icon="pulse"></i>Диагностика и тесты</h3>
+            <div class="tool-row">
+              <div>
+                <b>Проверка системы</b
+                ><small
+                  >Службы, процессы, прокси и записи YouTube в hosts</small
+                >
+              </div>
+              <button id="diagnose" class="btn plain">Проверить</button>
+            </div>
+            <div class="tool-row">
+              <div>
+                <b>Обновление hosts</b
+                ><small
+                  >Сравнить файл Windows с записями из репозитория
+                  Flowseal</small
+                >
+              </div>
+              <button id="hosts" class="btn plain">Сравнить</button>
+            </div>
+            <div class="tool-row">
+              <div>
+                <b>Тесты Flowseal</b
+                ><small
+                  >Оригинальный сценарий PowerShell с выбором стратегий</small
+                >
+              </div>
+              <button id="tests" class="btn plain">Открыть тесты</button>
+            </div>
+            <div class="tool-row">
+              <div>
+                <b>Меню service.bat</b
+                ><small>Все 13 пунктов оригинала в отдельном окне</small>
+              </div>
+              <button id="original" class="btn plain">Открыть меню</button>
+            </div>
+          </div>
+          <div id="report" class="panel settings" hidden>
+            <div class="flex">
+              <h3 id="report-title"></h3>
+              <button class="link" id="copy-report">Скопировать</button>
+            </div>
+            <pre id="report-text"></pre>
+            <button id="explore" class="btn plain">
+              Показать hosts в проводнике
+            </button>
+          </div>
+        </section>
+        <section id="settings" hidden>
+          <div class="panel settings">
+            <h3><i data-icon="power"></i>Запуск с Windows</h3>
+            <label class="check"
+              ><input type="checkbox" id="autorun" /><span
+                >Открывать менеджер при входе в Windows<small
+                  >Только для текущей учётной записи</small
+                ></span
+              ></label
+            >
+            <label class="check"
+              ><input type="checkbox" id="connect" /><span
+                >Сразу запускать выбранную стратегию<small
+                  >Windows запросит права администратора для запуска
+                  Zapret.</small
+                ></span
+              ></label
+            >
+          </div>
+          <div class="panel settings">
+            <h3><i data-icon="refresh"></i>Обновления Flowseal</h3>
+            <p>
+              Версия <span class="tag">2.0.0</span> ·
+              <span id="update">Проверка обновлений…</span>
+            </p>
+            <label class="check"
+              ><input type="checkbox" id="auto-update" /><span
+                >Проверять и загружать обновления при открытии<small
+                  >Для установки нужны права администратора.</small
+                ></span
+              ></label
+            >
+            <button class="link hint" id="check-update">
+              Проверить сейчас
+            </button>
+          </div>
+          <div class="panel settings">
+            <h3><i data-icon="magic"></i>Автоподбор</h3>
+            <fieldset>
+              <legend>Сколько стратегий проверить</legend>
+              <label
+                ><input type="radio" name="scope" value="quick" /><span
+                  >Быстрый подбор<small
+                    >6 стратегий, включая выбранную</small
+                  ></span
+                ></label
+              >
+              <label
+                ><input type="radio" name="scope" value="full" /><span
+                  >Полный подбор<small
+                    >Все стратегии Flowseal (<span class="count">24</span
+                    >)</small
+                  ></span
+                ></label
+              >
+            </fieldset>
+            <label class="check"
+              ><input type="checkbox" id="remember" /><span
+                >Запоминать выбранную стратегию<small
+                  >Без сохранения при открытии будет выбран профиль
+                  General.</small
+                ></span
+              ></label
+            >
+          </div>
+          <div class="panel settings">
+            <h3><i data-icon="box"></i>Движок</h3>
+            <p>
+              Сборка Flowseal <span class="tag">2.0.0</span> с zapret2
+              (winws2.exe). <span id="engine-info"></span>
+            </p>
+            <p id="pid"></p>
+            <p>
+              Файлы движка сохраняются в
+              <code>%ProgramFiles%\Zapret Manager</code>. При закрытии окна
+              менеджер останавливает свой экземпляр Zapret.
+            </p>
+          </div>
+        </section>
+        <footer>
+          <span class="version">Zapret Manager 0.5.0</span
+          ><button id="help"><i data-icon="help"></i>Справка</button>
+        </footer>
+      </div>
+    </main>
+    <dialog aria-labelledby="modal-title">
+      <form method="dialog">
+        <div class="flex">
+          <h2 id="modal-title"></h2>
+          <button aria-label="Закрыть" value="cancel" class="close">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div id="message"></div>
+        <div class="actions">
+          <button value="cancel" class="btn plain">Отмена</button
+          ><button value="ok" id="ok" class="btn primary">Понятно</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="rt-editor" aria-labelledby="rt-caption">
+      <form id="rt-editor-form" autocomplete="off">
+        <div class="flex"><h2 id="rt-caption">Новое правило</h2><button class="close" type="button" aria-label="Закрыть" id="rt-close"><i data-icon="close"></i></button></div>
+        <label>Название<input id="rt-name" required maxlength="80" placeholder="Например, игровые серверы" /></label>
+        <div id="rt-profile-options" hidden>
+          <label>Стратегия для выхода Zapret<select id="rt-strategy"></select></label>
+          <small>Стратегия применяется только к выходу Zapret. Игровые фильтры TCP и UDP включаются для него отдельно.</small>
+          <button type="button" class="plain" id="rt-copy-profile">Создать копию</button>
+        </div>
+        <div id="rt-conditions">
+          <label>Условие
+            <select id="rt-kind">
+              <option value="domain">Домен и поддомены</option>
+              <option value="exact">Точный домен</option>
+              <option value="process">Приложения и игры</option>
+              <option value="ip">IP или подсеть</option>
+              <option value="geosite">GeoSite · группы доменов</option>
+              <option value="geoip">GeoIP · группы сетей</option>
+            </select>
+          </label>
+          <div id="rt-picker" hidden>
+            <div class="flex" id="rt-process-tools"><button class="link" type="button" id="rt-exe">Выбрать EXE…</button><button class="link" type="button" id="rt-refresh-apps">Обновить список</button></div>
+            <input id="rt-find" type="search" aria-label="Поиск по каталогу" />
+            <div id="rt-choices"></div>
+          </div>
+          <label><span id="rt-format"></span><textarea rows="3" id="rt-values" spellcheck="false"></textarea></label>
+          <label>Куда направлять<select id="rt-target"></select></label>
+          <input type="search" id="rt-find-node" placeholder="Поиск по подписке, узлу или протоколу" hidden />
+          <div id="rt-node-list" hidden></div>
+          <details id="rt-more">
+            <summary>Дополнительные условия</summary>
+            <div class="rt-grid">
+              <label>Протокол<select id="rt-net"><option value="">TCP и UDP</option><option value="tcp">TCP</option><option value="udp">UDP</option></select></label>
+              <label>Порты<input id="rt-ports" placeholder="Все или 443,5000-5100" /></label>
+            </div>
+            <label id="rt-only-app">Только в приложении<input id="rt-app" placeholder="Например, chrome.exe" /></label>
+          </details>
+        </div>
+        <div id="rt-invalid" class="rt-warn" role="alert"></div>
+        <div class="flex"><button type="button" class="link" id="rt-delete">Удалить</button><button class="btn primary" id="rt-accept">Готово</button></div>
+      </form>
+    </dialog>
+    <dialog id="pick" aria-labelledby="pick-title">
+      <div class="flex"><h2 id="pick-title">Выберите вариант</h2><button class="close" type="button" aria-label="Закрыть" id="pick-close"><i data-icon="close"></i></button></div>
+      <input type="search" id="pick-find" aria-label="Поиск вариантов" placeholder="Поиск…" autocomplete="off" />
+      <div id="pick-items"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
